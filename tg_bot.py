@@ -1,9 +1,9 @@
-import asyncio 
-import get_token
+import asyncio
 
 from telebot.async_telebot import AsyncTeleBot
-from get_token import TELEGRAM_TOKEN
 
+import get_token
+from get_token import TELEGRAM_TOKEN
 
 if not TELEGRAM_TOKEN:
     raise ValueError("TELEGRAM_TOKEN is not set")

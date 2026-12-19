@@ -1,3 +1,16 @@
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+GIGACHAT_AUTH = os.getenv("GIGACHAT_AUTH")
+GIGACHAT_SCOPE = os.getenv("GIGACHAT_SCOPE")
+GIGACHAT_TOKEN_URL = os.getenv("GIGACHAT_TOKEN_URL")
+GIGACHAT_MODEL = os.getenv("GIGACHAT_MODEL", "GigaChat-2-Max")
+GIGACHAT_API_URL = os.getenv("GIGACHAT_API_URL")
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
+
+
 MODES = {
     "short": {
         "temperature": 0.3,

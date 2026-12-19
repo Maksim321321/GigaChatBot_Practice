@@ -35,7 +35,7 @@ def get_token():
     )
     return response
 
-def generatre_response(messages: list, mode: str = "short"):
+def generate_response(messages: list, mode: str = "short"):
 
     token = get_token().json()["access_token"]
 
@@ -71,7 +71,7 @@ def generatre_response(messages: list, mode: str = "short"):
 
 def main():
 
-    generatre_response([{"role": "user", "content": "Привет, кто такой MJ?"}])
+    generate_response([{"role": "user", "content": "Привет, кто такой MJ?"}])
 
 
 if __name__ == "__main__":
