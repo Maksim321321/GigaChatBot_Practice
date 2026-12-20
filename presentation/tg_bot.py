@@ -1,4 +1,3 @@
-import asyncio
 
 from telebot.async_telebot import AsyncTeleBot
 
@@ -45,12 +44,8 @@ def create_bot(
         text = message.text
         mode = user_mode.get(chat_id, "short")
 
-        response = await asyncio.to_thread(
-            service.process_message,
-            chat_id, 
-            text, 
-            mode
-        )
+        response = await service.process_message(chat_id, text, mode)
+    
 
         await bot.send_message(
             message.chat.id,

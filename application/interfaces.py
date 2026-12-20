@@ -19,9 +19,8 @@ class MessageRepository(ABC):
 class LLMClient(ABC):
 
     @abstractmethod
-    def generate_response(
+    async def generate_response(
         self, message: list[dict[str,str]], mode: str
     ) -> str:
         pass
 
-    
