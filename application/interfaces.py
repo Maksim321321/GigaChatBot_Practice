@@ -20,7 +20,7 @@ class LLMClient(ABC):
 
     @abstractmethod
     async def generate_response(
-        self, message: list[dict[str,str]], mode: str
+        self, messages: list[dict[str,str]], mode: str
     ) -> str:
         pass
 

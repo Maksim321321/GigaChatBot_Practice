@@ -55,13 +55,18 @@ class GigaChatClient(LLMClient):
         async with self._token_lock:
 
             if self._access_token is None or self._expires_at - time() < 60:
-                request_token = await self._request_token()
+                        request_token = await self._request_token()
 
-                self._access_token = request_token["access_token"]
-               
-                self._expires_at = request_token["expires_at"] / 1000
+                        token = request_token["access_token"]
 
-            return self._access_token
+                        if not isinstance(token, str) or not token:
+                            raise RuntimeError("Invalid access token")
+
+                        self._access_token = token
+                        self._expires_at = request_token["expires_at"] / 1000
+
+
+            return self._access_token 
 
 
     async def generate_response(self, messages: list[dict[str,str]], mode: str) -> str:
