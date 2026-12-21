@@ -3,12 +3,26 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-GIGACHAT_AUTH = os.getenv("GIGACHAT_AUTH")
-GIGACHAT_SCOPE = os.getenv("GIGACHAT_SCOPE")
-GIGACHAT_TOKEN_URL = os.getenv("GIGACHAT_TOKEN_URL")
-GIGACHAT_MODEL = os.getenv("GIGACHAT_MODEL", "GigaChat-2-Max")
-GIGACHAT_API_URL = os.getenv("GIGACHAT_API_URL")
+
+
+def get_required_env(name: str) -> str:
+    value = os.getenv(name)
+
+    if not value:
+        raise RuntimeError(
+            f"Environment variable {name} is not configured"
+        )
+
+    return value
+
+GIGACHAT_AUTH = get_required_env("GIGACHAT_AUTH")
+GIGACHAT_SCOPE = get_required_env("GIGACHAT_SCOPE")
+GIGACHAT_TOKEN_URL = get_required_env("GIGACHAT_TOKEN_URL")
+GIGACHAT_API_URL = get_required_env("GIGACHAT_API_URL")
+GIGACHAT_MODEL = get_required_env("GIGACHAT_MODEL")
+
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
+
 
 
 MODES = {

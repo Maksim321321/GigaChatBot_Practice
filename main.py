@@ -1,4 +1,6 @@
 import asyncio
+import httpx
+
 
 from application import ChatService
 from config import (
@@ -13,7 +15,7 @@ from infrastructure import GigaChatClient, MemoryMessageRepository
 from presentation import create_bot
 
 
-def create_chat_service() -> ChatService:
+def create_chat_service(http_client: httpx.AsyncClient) -> ChatService:
 
     repository = MemoryMessageRepository()
 
@@ -22,7 +24,8 @@ def create_chat_service() -> ChatService:
         GIGACHAT_SCOPE,
         GIGACHAT_TOKEN_URL,
         GIGACHAT_API_URL,
-        GIGACHAT_MODEL
+        GIGACHAT_MODEL,
+        http_client=http_client
     )
 
     return ChatService(
@@ -32,10 +35,15 @@ def create_chat_service() -> ChatService:
 
 
 async def main():
-    service = create_chat_service()
-    bot = create_bot(TELEGRAM_TOKEN, service)
+    if not TELEGRAM_TOKEN:
+        raise RuntimeError("TELEGRAM_TOKEN is not configured")
 
-    await bot.polling(non_stop=True, request_timeout=90)
+    async with httpx.AsyncClient(timeout=30) as http_client:
+        service = create_chat_service(http_client)
+
+        bot = create_bot(TELEGRAM_TOKEN, service)
+
+        await bot.infinity_polling()
 
 if __name__ == "__main__":
     asyncio.run(main())

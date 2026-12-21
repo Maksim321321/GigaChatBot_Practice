@@ -1,22 +1,28 @@
 from typing import Annotated
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
+from starlette.types import Lifespan
 
 from application import ChatService
 
 from .schemas import ChatRequest, ChatResponse, HistoryResponse, Message
 
 
-def create_app(service: ChatService) -> FastAPI:
-    app = FastAPI(title="GigaChatAPI")
+def get_chat_service(request: Request) -> ChatService:
+    return request.app.state.chat_service
+    
+ServiceDep = Annotated[ChatService, Depends(get_chat_service)]
 
-    def get_chat_service() -> ChatService:
-        return service
+def create_app(lifespan: Lifespan[FastAPI]) -> FastAPI:
+    app = FastAPI(
+        title="GigaChatAPI",
+        lifespan=lifespan 
+        )
 
     @app.post("/chat", response_model=ChatResponse)
     async def chat(
         request: ChatRequest,
-        service: Annotated[ChatService, Depends(get_chat_service)],
+        service: ServiceDep,
     ) -> ChatResponse:
         response = await service.process_message(
             request.chat_id,
@@ -28,7 +34,7 @@ def create_app(service: ChatService) -> FastAPI:
     @app.get("/history/{chat_id}", response_model=HistoryResponse)
     async def get_history(
         chat_id: int,
-        service: Annotated[ChatService, Depends(get_chat_service)],
+        service: ServiceDep,
     ) -> HistoryResponse:
         messages = service.get_history(chat_id)
 
@@ -43,7 +49,7 @@ def create_app(service: ChatService) -> FastAPI:
     @app.delete("/history/{chat_id}", status_code=204)
     async def clear_history(
         chat_id: int,
-        service: Annotated[ChatService, Depends(get_chat_service)],
+        service: ServiceDep,
     ) -> None:
         service.clear_history(chat_id=chat_id)
 

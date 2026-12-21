@@ -17,16 +17,22 @@ class GigaChatClient(LLMClient):
         token_url: str,
         api_url: str,
         model: str,
+        http_client: httpx.AsyncClient
     ) -> None:
         self._auth_key = auth_key
         self._scope = scope
         self._token_url = token_url
         self._api_url = api_url
         self._model = model
+
+        self._http_client = http_client
+
         self._access_token: str | None = None
         self._expires_at: float = 0
+
         self._token_lock = asyncio.Lock()
         self._request_semaphore = asyncio.Semaphore(1)
+
 
     async def _request_token(self) -> dict:
         headers={
@@ -38,17 +44,14 @@ class GigaChatClient(LLMClient):
         
         data = {"scope": self._scope}
         
-        async with httpx.AsyncClient(verify=False,
-                        timeout=30) as client:
-        
-            response = await client.post(
-                url = self._token_url,
-                headers=headers,
-                data=data
-            )
-            response.raise_for_status()
-        
-            return response.json()
+        response = await self._http_client.post(
+            url = self._token_url,
+            headers=headers,
+            data=data
+        )
+        response.raise_for_status()
+    
+        return response.json()
 
 
     async def _get_token(self) -> str:
@@ -93,9 +96,9 @@ class GigaChatClient(LLMClient):
             "max_tokens": config["max_tokens"],
             "stream": False
         }
-        async with self._request_semaphore, httpx.AsyncClient(verify=False,
-                        timeout=30) as client:
-            response = await client.post(
+        async with self._request_semaphore:
+
+            response = await self._http_client.post(
                 url = self._api_url,
                 headers=headers,
                 json=payload,
