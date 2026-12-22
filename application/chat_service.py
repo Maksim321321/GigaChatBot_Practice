@@ -2,7 +2,6 @@ from .interfaces import LLMClient, MessageRepository
 
 
 class ChatService:
-
     def __init__(
         self,
         llm_client: LLMClient,
@@ -11,16 +10,16 @@ class ChatService:
         self._llm_client = llm_client
         self._repository = repository
 
-    async def process_message(
-        self, chat_id: int, text: str, mode: str
-    ) -> str:
+    async def process_message(self, chat_id: int, text: str, mode: str) -> str:
         self._repository.add_message(chat_id=chat_id, role="user", content=text)
 
         messages = self._repository.get_history(chat_id)
 
         response = await self._llm_client.generate_response(messages, mode)
 
-        self._repository.add_message(chat_id=chat_id, content=response, role="assistant")
+        self._repository.add_message(
+            chat_id=chat_id, content=response, role="assistant"
+        )
 
         return response
 
@@ -28,6 +27,6 @@ class ChatService:
 
         self._repository.clear_history(chat_id)
 
-    def get_history(self, chat_id: int) -> list[dict[str,str]]:
+    def get_history(self, chat_id: int) -> list[dict[str, str]]:
 
         return self._repository.get_history(chat_id=chat_id)

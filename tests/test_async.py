@@ -6,24 +6,21 @@ from infrastructure.message_repository import MemoryMessageRepository
 
 
 class FakeLLMClient(LLMClient):
-
     def __init__(self):
         self._semaphore = asyncio.Semaphore(2)
 
-
-    async def generate_response(self, message: list[dict[str,str]], mode: str) -> str:
+    async def generate_response(self, messages: list[dict[str, str]], mode: str) -> str:
         async with self._semaphore:
             await asyncio.sleep(2)
 
-        return f"Ответ на: {message}"
-
+        return f"Ответ на: {messages}"
 
 
 async def main() -> None:
 
     # service = create_chat_service()
     repository = MemoryMessageRepository()
-    client=FakeLLMClient()
+    client = FakeLLMClient()
     service = ChatService(llm_client=client, repository=repository)
 
     start = perf_counter()
@@ -35,13 +32,21 @@ async def main() -> None:
 
     start = perf_counter()
 
-    await asyncio.gather(*(service.process_message(i+10, f"Асинхронная отправка сообщение {i}", "short") for i in range(3)))
+    await asyncio.gather(
+        *(
+            service.process_message(
+                i + 10, f"Асинхронная отправка сообщение {i}", "short"
+            )
+            for i in range(3)
+        )
+    )
 
     async_time = perf_counter() - start
 
-    print (seq_time)
+    print(seq_time)
     print(async_time)
     print(service.get_history(11))
+
 
 if __name__ == "__main__":
     asyncio.run(main())

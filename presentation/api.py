@@ -10,14 +10,13 @@ from .schemas import ChatRequest, ChatResponse, HistoryResponse, Message
 
 def get_chat_service(request: Request) -> ChatService:
     return request.app.state.chat_service
-    
+
+
 ServiceDep = Annotated[ChatService, Depends(get_chat_service)]
 
+
 def create_app(lifespan: Lifespan[FastAPI]) -> FastAPI:
-    app = FastAPI(
-        title="GigaChatAPI",
-        lifespan=lifespan 
-        )
+    app = FastAPI(title="GigaChatAPI", lifespan=lifespan)
 
     @app.post("/chat", response_model=ChatResponse)
     async def chat(
@@ -40,10 +39,7 @@ def create_app(lifespan: Lifespan[FastAPI]) -> FastAPI:
 
         return HistoryResponse(
             chat_id=chat_id,
-            messages=[
-                Message.model_validate(message)
-                for message in messages
-            ],
+            messages=[Message.model_validate(message) for message in messages],
         )
 
     @app.delete("/history/{chat_id}", status_code=204)

@@ -1,6 +1,6 @@
 import asyncio
-import httpx
 
+import httpx
 
 from application import ChatService
 from config import (
@@ -25,13 +25,10 @@ def create_chat_service(http_client: httpx.AsyncClient) -> ChatService:
         GIGACHAT_TOKEN_URL,
         GIGACHAT_API_URL,
         GIGACHAT_MODEL,
-        http_client=http_client
+        http_client=http_client,
     )
 
-    return ChatService(
-        llm_client=client,
-        repository=repository
-    )
+    return ChatService(llm_client=client, repository=repository)
 
 
 async def main():
@@ -44,6 +41,7 @@ async def main():
         bot = create_bot(TELEGRAM_TOKEN, service)
 
         await bot.infinity_polling()
+
 
 if __name__ == "__main__":
     asyncio.run(main())

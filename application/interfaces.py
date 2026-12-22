@@ -2,9 +2,8 @@ from abc import ABC, abstractmethod
 
 
 class MessageRepository(ABC):
-    
     @abstractmethod
-    def get_history(self, chat_id: int) -> list[dict[str,str]]:
+    def get_history(self, chat_id: int) -> list[dict[str, str]]:
         pass
 
     @abstractmethod
@@ -17,10 +16,6 @@ class MessageRepository(ABC):
 
 
 class LLMClient(ABC):
-
     @abstractmethod
-    async def generate_response(
-        self, messages: list[dict[str,str]], mode: str
-    ) -> str:
+    async def generate_response(self, messages: list[dict[str, str]], mode: str) -> str:
         pass
-

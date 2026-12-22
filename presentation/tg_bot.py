@@ -1,17 +1,13 @@
-
 from telebot.async_telebot import AsyncTeleBot
 
 from application import ChatService
 
 
-def create_bot(
-        token:str,
-        service: ChatService
-) -> AsyncTeleBot:
+def create_bot(token: str, service: ChatService) -> AsyncTeleBot:
     bot = AsyncTeleBot(token)
-    user_mode: dict[int,str] = {}
+    user_mode: dict[int, str] = {}
 
-    @bot.message_handler(commands = ["start"])
+    @bot.message_handler(commands=["start"])
     async def send_welcome(message):
         await bot.send_message(message.chat.id, "Привет! Я асинхронный бот")
 
@@ -22,21 +18,14 @@ def create_bot(
         mode = message.text[1:]
         user_mode[chat_id] = mode
 
-        await bot.send_message(
-            chat_id, 
-            text=f"Установлен режим {mode}"
-        )
+        await bot.send_message(chat_id, text=f"Установлен режим {mode}")
 
     @bot.message_handler(commands=["clear"])
     async def clear_history(message):
-        chat_id = message.chat.id 
+        chat_id = message.chat.id
 
         service.clear_history(chat_id)
-        await bot.send_message(
-            chat_id,
-            "История диалога очищена"
-        )
-
+        await bot.send_message(chat_id, "История диалога очищена")
 
     @bot.message_handler(content_types=["text"])
     async def generate(message):
@@ -45,13 +34,7 @@ def create_bot(
         mode = user_mode.get(chat_id, "short")
 
         response = await service.process_message(chat_id, text, mode)
-    
 
-        await bot.send_message(
-            message.chat.id,
-            text=response
-        )
+        await bot.send_message(message.chat.id, text=response)
 
-
-
-    return bot 
+    return bot
